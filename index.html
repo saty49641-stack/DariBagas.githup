@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat dari Bagas 🤍</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --wa-green: #075e54;
+      --wa-teal: #128c7e;
+      --wa-light: #dcf8c6;
+      --wa-bg: #ece5dd;
+      --wa-text: #303030;
+      --wa-time: #999;
+      --pink: #e8a0b4;
+      --pink-dark: #c97a94;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a1a1a, #2c2c2c);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 400px;
+      height: 85vh;
+      min-height: 600px;
+      max-height: 780px;
+      background: #fff;
+      border-radius: 38px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 8px #222, 0 0 0 10px #444;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      animation: phoneIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes phoneIn {
+      from { opacity: 0; transform: translateY(40px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130px;
+      height: 24px;
+      background: #222;
+      border-radius: 0 0 16px 16px;
+      z-index: 10;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, var(--wa-green), var(--wa-teal));
+      padding: 32px 15px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      z-index: 5;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    .back-arrow { font-size: 1.2rem; opacity: 0.9; cursor: pointer; }
+
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      display: flex; justify-content: center; align-items: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .header-info { flex: 1; min-width: 0; }
+    .header-info h3 { font-size: 0.95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-info p { font-size: 0.72rem; opacity: 0.85; margin-top: 1px; }
+    .header-info p.typing { color: #a8f0c6; font-style: italic; }
+
+    .header-icons { display: flex; gap: 15px; font-size: 1.1rem; opacity: 0.9; }
+
+    .chat-body {
+      flex: 1;
+      background: var(--wa-bg);
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4cdc4' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      padding: 18px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-body::-webkit-scrollbar { width: 4px; }
+    .chat-body::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 10px; }
+
+    .date-divider { text-align: center; margin: 5px 0 10px; }
+    .date-divider span {
+      background: rgba(255,255,255,0.8);
+      padding: 4px 14px;
+      border-radius: 12px;
+      font-size: 0.68rem;
+      color: #777;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .bubble {
+      max-width: 82%;
+      padding: 9px 13px 7px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      position: relative;
+      animation: bubbleIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      word-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .bubble.left {
+      background: #fff;
+      color: var(--wa-text);
+      align-self: flex-start;
+      border-top-left-radius: 4px;
+    }
+
+    .bubble.right {
+      background: var(--wa-light);
+      color: var(--wa-text);
+      align-self: flex-end;
+      border-top-right-radius: 4px;
+    }
+
+    .bubble .time {
+      display: block;
+      text-align: right;
+      font-size: 0.62rem;
+      color: var(--wa-time);
+      margin-top: 3px;
+    }
+
+    .bubble.right .time::after {
+      content: " ✓✓";
+      color: #53bdeb;
+      font-size: 0.65rem;
+    }
+
+    @keyframes bubbleIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .typing-bubble {
+      align-self: flex-start;
+      background: #fff;
+      padding: 11px 15px;
+      border-radius: 14px;
+      border-top-left-radius: 4px;
+      display: flex;
+      gap: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      animation: bubbleIn 0.3s ease;
+    }
+
+    .typing-bubble span {
+      width: 7px; height: 7px;
+      background: #bbb;
+      border-radius: 50%;
+      animation: typingDot 1.3s infinite;
+    }
+    .typing-bubble span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-bubble span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingDot {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* INPUT BAR */
+    .chat-input {
+      background: #f0f0f0;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid #ddd;
+    }
+
+    .chat-input input {
+      flex: 1;
+      background: #fff;
+      border: none;
+      outline: none;
+      border-radius: 22px;
+      padding: 11px 16px;
+      font-size: 0.85rem;
+      font-family: 'Poppins', sans-serif;
+      color: #333;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .chat-input input::placeholder { color: #aaa; }
+
+    .chat-input .send-btn {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--wa-teal);
+      color: #fff;
+      border: none;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .chat-input .send-btn:hover { transform: scale(1.08); }
+    .chat-input .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* START SCREEN */
+    .start-screen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #1a1a1a, #2c2c2c);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+      padding: 30px;
+      text-align: center;
+      color: #fff;
+      transition: opacity 0.6s ease;
+    }
+
+    .start-screen.hidden { opacity: 0; pointer-events: none; }
+
+    .start-icon { font-size: 4rem; margin-bottom: 20px; animation: bounce 2s infinite; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .start-screen h2 { font-size: 1.3rem; font-weight: 600; margin-bottom: 10px; }
+    .start-screen p {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      line-height: 1.7;
+      margin-bottom: 30px;
+      max-width: 280px;
+    }
+
+    .start-btn {
+      padding: 14px 40px;
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 10px 28px rgba(201,122,148,0.45);
+    }
+    .start-btn:hover { transform: translateY(-3px) scale(1.04); }
+
+    /* FINAL OVERLAY */
+    .final-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(232,160,180,0.96), rgba(201,122,148,0.96));
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+      padding: 35px;
+      text-align: center;
+      color: #fff;
+      backdrop-filter: blur(5px);
+    }
+
+    .final-overlay.show { display: flex; animation: fadeIn 0.7s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .final-overlay .big-heart {
+      font-size: 4rem;
+      margin-bottom: 15px;
+      animation: pulseHeart 1.5s infinite;
+    }
+
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    .final-overlay h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .final-overlay p {
+      font-size: 0.9rem;
+      opacity: 0.95;
+      line-height: 1.8;
+      margin-bottom: 8px;
+      max-width: 300px;
+    }
+
+    .final-overlay .question {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 18px 0;
+      padding: 12px 20px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 15px;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .final-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .final-btn {
+      padding: 13px 32px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      border: none;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .final-btn.yes {
+      background: #fff;
+      color: var(--pink-dark);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+    }
+    .final-btn.yes:hover { transform: scale(1.06); }
+
+    .final-btn.no {
+      background: transparent;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.7);
+    }
+
+    .final-reply {
+      margin-top: 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      display: none;
+    }
+    .final-reply.show { display: block; animation: popIn 0.5s ease; }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .confetti {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 999;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    @media (max-width: 450px) {
+      body { padding: 10px; }
+      .phone {
+        height: 88vh;
+        border-radius: 32px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 6px #222, 0 0 0 8px #444;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone">
+    <div class="notch"></div>
+
+    <!-- START SCREEN -->
+    <div class="start-screen" id="startScreen">
+      <div class="start-icon">💬</div>
+      <h2>Ada Chat Masuk</h2>
+      <p>Dari seseorang yang sayang banget sama kamu.<br>Buka chat-nya, ya...</p>
+      <button class="start-btn" onclick="mulaiChat()">Buka Chat 💌</button>
+    </div>
+
+    <!-- HEADER -->
+    <div class="chat-header">
+      <div class="back-arrow">←</div>
+      <div class="avatar">🤍</div>
+      <div class="header-info">
+        <h3>🤍</h3>
+        <p id="statusText">online</p>
+      </div>
+      <div class="header-icons">
+        <span>📞</span>
+        <span>⋮</span>
+      </div>
+    </div>
+
+    <!-- CHAT BODY -->
+    <div class="chat-body" id="chatBody">
+      <div class="date-divider"><span>Hari ini</span></div>
+    </div>
+
+    <!-- INPUT BAR -->
+    <div class="chat-input">
+      <input type="text" id="inputPesan" placeholder="Ketik balasan kamu..." autocomplete="off" onkeydown="if(event.key==='Enter') kirimPesan()">
+      <button class="send-btn" id="sendBtn" onclick="kirimPesan()">➤</button>
+    </div>
+
+    <!-- FINAL OVERLAY -->
+    <div class="final-overlay" id="finalOverlay">
+      <div class="big-heart">🤍</div>
+      <h2>Sayang...</h2>
+      <p>Terima kasih sudah membalas semua pesan Bagas.</p>
+      <p>Semoga kamu tahu, betapa berharganya kamu buat Bagas.</p>
+      <div class="question">"Mau lanjut terus sama Bagas, Sayang?"</div>
+      <div class="final-buttons">
+        <button class="final-btn yes" onclick="jawabYa()">Mau! 🤍</button>
+        <button class="final-btn no" id="btnNo" onmouseover="hindariNo()" onclick="hindariNo()">Nanti dulu 🙈</button>
+      </div>
+      <div class="final-reply" id="finalReply">Bagas sayang kamu, selamanya! 🤍</div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // PESAN-PESAN DARI BAGAS (dikirim satu per satu)
+    // Semua panggilan "Maghda" sudah diganti jadi "Sayang"
+    // =====================================================
+    const pesanBagas = [
+      "Sayangggkuuu cantikkk maniss ",
+      "hariii iniii kamuu pastii capee bangett yaa sayanggkuu hihii",
+      "aku pengen bilang sesuatu sayangg ehehehe",
+      "makasiii yaaa cantik selaluu sabarr ngadepinn sifatt akuu sayanggg",
+      "terimakasii udaa mauu bertahann sampe di titik ini☹️.l",
+      "Setiap hari bersamamu, aku ngerasa hidupkku lebihh berwarnaa tauu sayangg",
+      "kamuu tauu enggaa sayangg kaloo akuu tuu se sayang itu tau sama kamunya sayang",
+      "kalau aku lagi capek, cukupp inget kamuu, rasanyaa langsung tenangg",
+      "ku nggak butuh yang sempurnaa sayang. akuu cuma butuh kamu",
+      "aku pengen hubungan kita ini bukan cuma sebentar",
+      "aku pengen kita saling jaga, saling ngerti, saling kuatirin",
+      "aku tahu kita pasti pernah salah paham, pernah beda pendapat",
+      "makasihh sayang kataa kataa kamu itu bikin aku kuat",
+      "aku suka cara kamu peduli, cara kamu nyemangatin aku tanpa diminta",
+      "aku suka cara kamu ketawa, cara kamu ngambek, semuanya",
+      "sayang, aku nggak sempurna. Aku masih banyak kurangnya",
+      "tapi aku mau belajar jadi lebih baik, buat kamu, buat kita",
+      "kalau aku salah, tolong ingetin aku ya. Jangan diam aja",
+      "aku janji sayanggh aku nggak akan bikin kamu ngerasa sendirian",
+      "Aku janji, aku bakal dengerin kamu, bukan cuma dengar",
+      "akuu janji, aku nggak akan bikin kamu nangis karena kecewaa sama aku",
+      "kamu tauu engga? ada yangg lebihh maniss dan lebih cantikk daripada bungga yaitu kamuu bubb ehehehe",
+      "auku pengenn kitaa teruss tumbuhh bareng, jadi versi terbaik satu samaa lainn.",
+      "kalau nanti ada badai, kita hadapin bareng jangan pisah jalan",
+      "tapi serius bubb aku sayang banget sama kamu ehehehe muahhh🤍",
+      "bukan sayang karena kebiasaan, tapi sayang karena kamu memang berharga",
+      "terima kasih udah hadir di hidupku, udah sabar, udah peduli",
+      "terima kasih udah jadi alasan aku senyum tiap hari.",
+      "aku nggak minta banyak, cukup kamu tetap di sini, di samping aku.",
+      "sayanggggggg",
+      "ada satu hal lagi yang pengen aku tanyain",
+      "kamuu mauu lanjut terus sama aku kan?",
+      "sampai kapan pun, sampai kita sama-sama tua",
+      "akuu nungguu jawaban kamu, ya 🤍"
+    ];
+
+    const chatBody = document.getElementById("chatBody");
+    const statusText = document.getElementById("statusText");
+    const inputPesan = document.getElementById("inputPesan");
+    const sendBtn = document.getElementById("sendBtn");
+
+    let chatStarted = false;
+    let indeksPesan = 0;
+    let menungguBalasan = false;
+    let sudahSelesai = false;
+
+    // Durasi typing Bagas (lebih panjang, dalam milidetik)
+    const DURASI_TYPING = 2600;
+
+    // =====================================================
+    // MULAI CHAT
+    // =====================================================
+    function mulaiChat() {
+      if (chatStarted) return;
+      chatStarted = true;
+
+      document.getElementById("startScreen").classList.add("hidden");
+      setTimeout(() => {
+        document.getElementById("startScreen").style.display = "none";
+      }, 600);
+
+      inputPesan.disabled = false;
+      sendBtn.disabled = false;
+      inputPesan.focus();
+
+      // Kirim pesan pertama dari Bagas setelah jeda
+      setTimeout(kirimPesanBagasBerikutnya, 900);
+    }
+
+    // =====================================================
+    // BAGAS KIRIM PESAN BERIKUTNYA
+    // =====================================================
+    function kirimPesanBagasBerikutnya() {
+      if (indeksPesan >= pesanBagas.length) {
+        sudahSelesai = true;
+        setTimeout(tampilkanFinal, 1500);
+        return;
+      }
+
+      const teks = pesanBagas[indeksPesan];
+      indeksPesan++;
+      menungguBalasan = true;
+
+      // Tampilkan "sedang mengetik..." dengan durasi lebih panjang
+      statusText.innerText = "sedang mengetik...";
+      statusText.classList.add("typing");
+
+      const typing = document.createElement("div");
+      typing.className = "typing-bubble";
+      typing.innerHTML = "<span></span><span></span><span></span>";
+      chatBody.appendChild(typing);
+      scrollToBottom();
+
+      setTimeout(() => {
+        typing.remove();
+        statusText.innerText = "online";
+        statusText.classList.remove("typing");
+        tampilkanBubble(teks, "left");
+      }, DURASI_TYPING);
+    }
+
+    // =====================================================
+    // TAMPILKAN BUBBLE
+    // =====================================================
+    function tampilkanBubble(teks, side) {
+      const bubble = document.createElement("div");
+      bubble.className = "bubble " + side;
+      const now = new Date();
+      const time = now.getHours().toString().padStart(2, "0") + ":" +
+                   now.getMinutes().toString().padStart(2, "0");
+      bubble.innerHTML = `${escapeHTML(teks)}<span class="time">${time}</span>`;
+      chatBody.appendChild(bubble);
+      scrollToBottom();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, function(m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+      });
+    }
+
+    function scrollToBottom() {
+      setTimeout(() => {
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }, 50);
+    }
+
+    // =====================================================
+    // KAMU (PASANGAN) KIRIM BALASAN — MANUAL
+    // =====================================================
+    function kirimPesan() {
+      const teks = inputPesan.value.trim();
+      if (!teks) return;
+
+      tampilkanBubble(teks, "right");
+      inputPesan.value = "";
+      inputPesan.focus();
+
+      // Setelah kamu membalas, Bagas lanjut kirim pesan berikutnya
+      if (menungguBalasan) {
+        menungguBalasan = false;
+        setTimeout(kirimPesanBagasBerikutnya, 1500);
+      } else if (sudahSelesai) {
+        setTimeout(tampilkanFinal, 800);
+      }
+    }
+
+    // =====================================================
+    // FINAL OVERLAY
+    // =====================================================
+    function tampilkanFinal() {
+      document.getElementById("finalOverlay").classList.add("show");
+    }
+
+    function jawabYa() {
+      document.getElementById("finalReply").classList.add("show");
+      buatConfetti();
+    }
+
+    function hindariNo() {
+      const btnNo = document.getElementById("btnNo");
+      const x = Math.random() * 80 - 40;
+      const y = Math.random() * 50 - 25;
+      btnNo.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function buatConfetti() {
+      const colors = ["#e8a0b4", "#c97a94", "#fff", "#f6c9d6", "#d4b58c"];
+      for (let i = 0; i < 80; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDuration = (Math.random() * 3 + 2) + "s";
+        c.style.animationDelay = (Math.random() * 1.5) + "s";
+        c.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 6000);
+      }
+    }
+
+    // Awalnya input disabled sampai chat dimulai
+    inputPesan.disabled = true;
+    sendBtn.disabled = true;
+  </script>
+</body>
+</html>
